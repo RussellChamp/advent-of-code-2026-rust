@@ -28,3 +28,6 @@ dhat-heap.json
 # Benchmarks
 
 data/timings.json
+
+# Local corporate CA certificate used by the devcontainer
+.devcontainer/corpo-root-ca.crt

@@ -1,6 +1,8 @@
 {
     "name": "rust-devcontainer",
-    "image": "mcr.microsoft.com/devcontainers/rust:latest",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
     "postCreateCommand": "rustc --version",
     "remoteUser": "vscode"
 }
