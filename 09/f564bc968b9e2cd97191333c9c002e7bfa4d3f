@@ -1,0 +1,22 @@
+.devcontainer/Dockerfile
+  s_b5de801a3b56b5::t_baa4bcea0b0d6c 11-12
+  s_b5de801a3b56b5::t_d553114021b50a 7-8
+  s_b5de801a3b56b5::t_c633e4ea79c239 9-10
+  s_b5de801a3b56b5::t_760481fb3ceaa0 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "09f564bc968b9e2cd97191333c9c002e7bfa4d3f",
+  "prompts": {},
+  "sessions": {
+    "s_b5de801a3b56b5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcce133f1ffevTtCK21uhn2Yjq",
+        "model": "unknown"
+      },
+      "human_author": "Russell Champoux <Russell.Champoux@coupa.com>"
+    }
+  }
+}
