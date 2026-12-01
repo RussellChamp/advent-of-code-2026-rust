@@ -1,0 +1,23 @@
+.gitignore
+  s_b5de801a3b56b5::t_99e50b7488837c 31-33
+.devcontainer/Dockerfile
+  s_b5de801a3b56b5::t_99e50b7488837c 1-5
+.devcontainer/devcontainer.json
+  s_b5de801a3b56b5::t_99e50b7488837c 3-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cbc8a160d74c71f98697f324aa7c79b6d50e5cae",
+  "prompts": {},
+  "sessions": {
+    "s_b5de801a3b56b5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcce133f1ffevTtCK21uhn2Yjq",
+        "model": "unknown"
+      },
+      "human_author": "Russell Champoux <Russell.Champoux@coupa.com>"
+    }
+  }
+}
