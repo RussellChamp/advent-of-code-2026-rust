@@ -43,16 +43,12 @@ fn loop_modulo(start: u64, end: u64, loop_size: u64) -> u64 {
 pub fn part_one(input: &str) -> Option<u64> {
     let mut total_distance = 0;
     let mut last_waypoint = Waypoint::Red;
-    for next_waypoint in input.chars().map(parse_waypoint) {
-        // break once we try to parse the endline
-        if next_waypoint.is_none() {
-            break;
-        };
+    for next_waypoint in input.chars().filter_map(parse_waypoint) {
         let last = last_waypoint as u64;
-        let next = next_waypoint.unwrap() as u64;
+        let next = next_waypoint as u64;
         let next_distance = loop_modulo(last, next, TOTAL_COLORS);
         total_distance += next_distance;
-        last_waypoint = next_waypoint.unwrap();
+        last_waypoint = next_waypoint;
     }
 
     Some(total_distance)
@@ -99,7 +95,7 @@ pub fn part_two(input: &str) -> Option<u64> {
         .fold((0u64, 0u64), |(count, steps), step| {
             (count + 1, steps.max(step))
         });
-    let total_steps = total_waypoints * 6 - missing_steps;
+    let total_steps = total_waypoints * TOTAL_COLORS - missing_steps;
 
     Some(total_steps)
 }

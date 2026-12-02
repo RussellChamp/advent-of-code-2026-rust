@@ -1,19 +1,15 @@
 advent_of_code::solution!(1);
 use itertools::Itertools;
 use std::cmp::Ordering;
-use std::collections::HashMap;
 
 fn get_results(
     input: &str,
-    cmp: impl FnMut(&(&u64, &u64), &(&u64, &u64)) -> Ordering,
+    cmp: impl FnMut(&(&u64, &usize), &(&u64, &usize)) -> Ordering,
 ) -> Option<u64> {
-    let mut items_map = HashMap::new();
-    for item_str in input.lines() {
-        let item = item_str.parse::<u64>().ok()?;
-
-        *items_map.entry(item).or_insert(0) += 1;
-    }
-    let result = items_map
+    let result = input
+        .lines()
+        .map(|l| l.parse::<u64>().unwrap())
+        .counts()
         .iter()
         .sorted_by(cmp)
         .take(3)
