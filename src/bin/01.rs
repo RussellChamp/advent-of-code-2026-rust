@@ -3,13 +3,14 @@ use std::collections::HashMap;
 use itertools::Itertools;
 use std::cmp::Ordering;
 
-fn get_results(input: &str, cmp: impl FnMut(&(&&str, &u64), &(&&str, &u64)) -> Ordering) -> Option<u64> {
-        let mut items_map = HashMap::new();
-    for item in input.lines() {
-        let new_val = if items_map.contains_key(&item) { items_map.get(&item).unwrap() + 1 } else { 1u64 };
-        items_map.insert(item, new_val);
+fn get_results(input: &str, cmp: impl FnMut(&(&u64, &u64), &(&u64, &u64)) -> Ordering) -> Option<u64> {
+    let mut items_map = HashMap::new();
+    for item_str in input.lines() {
+        let item = item_str.parse::<u64>().ok()?;
+
+        *items_map.entry(item).or_insert(0) += 1;
     }
-    let result = items_map.iter().sorted_by(cmp).take(3).fold(1u64, |total, (key, _)| {  key.parse::<u64>().unwrap() * total });
+    let result = items_map.iter().sorted_by(cmp).take(3).map(|(key, _)| key).product();
 
     Some(result)
 }
