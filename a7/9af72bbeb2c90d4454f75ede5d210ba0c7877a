@@ -1,0 +1,20 @@
+src/bin/04.rs
+  s_b5de801a3b56b5::t_3cdb0a806681cc 149-169,171-175,177-184,210-218
+  s_b5de801a3b56b5::t_0d8bbc06d9442a 219-220
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a79af72bbeb2c90d4454f75ede5d210ba0c7877a",
+  "prompts": {},
+  "sessions": {
+    "s_b5de801a3b56b5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcce133f1ffevTtCK21uhn2Yjq",
+        "model": "openai.gpt-5.6-luna"
+      },
+      "human_author": "Russell Champoux <Russell.Champoux@coupa.com>"
+    }
+  }
+}
