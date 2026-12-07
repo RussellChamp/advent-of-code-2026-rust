@@ -1,0 +1,42 @@
+data/examples/03-1.txt
+  h_ff450f1cd95209 1-4
+data/examples/03-2.txt
+  h_ff450f1cd95209 1-5
+data/examples/03-21.txt
+  h_ff450f1cd95209 1-5
+data/examples/03-22.txt
+  h_ff450f1cd95209 1-5
+data/examples/03-23.txt
+  h_ff450f1cd95209 1-5
+data/examples/03-24.txt
+  h_ff450f1cd95209 1-7
+data/examples/03-25.txt
+  h_ff450f1cd95209 1-7
+data/examples/03-26.txt
+  h_ff450f1cd95209 1-7
+data/examples/03-27.txt
+  h_ff450f1cd95209 1-5
+data/examples/03-28.txt
+  h_ff450f1cd95209 1-7
+data/examples/03-3.txt
+  h_ff450f1cd95209 1-7
+data/examples/03-4.txt
+  h_ff450f1cd95209 1-5
+data/examples/03-5.txt
+  h_ff450f1cd95209 1-5
+data/examples/03-6.txt
+  h_ff450f1cd95209 1-5
+src/bin/03.rs
+  h_ff450f1cd95209 1-323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4c7a24caf626cc8437a5937c524320b1253ed4e1",
+  "prompts": {},
+  "humans": {
+    "h_ff450f1cd95209": {
+      "author": "Russell Champoux <Russell.Champoux@coupa.com>"
+    }
+  }
+}
