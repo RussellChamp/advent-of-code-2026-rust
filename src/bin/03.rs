@@ -129,6 +129,86 @@ fn count_squares(input: &str, count_rotations: bool) -> Option<u64> {
     Some(count)
 }
 
+// A solution devised by an AI agent
+// This solution was slower for part1 but about 2.7x faster for part2
+#[allow(dead_code)]
+#[allow(clippy::needless_range_loop)]
+fn count_squares_agent(input: &str, count_rotations: bool) -> Option<u64> {
+    let lines: Vec<&[u8]> = input.lines().map(str::as_bytes).collect();
+    let height = lines.len();
+    let width = lines.first()?.len();
+
+    if height < 2 || width < 2 {
+        return Some(0);
+    }
+
+    let mut trees = vec![false; width * height];
+    for (row, line) in lines.iter().enumerate() {
+        if line.len() != width {
+            return None;
+        }
+
+        for (col, cell) in line.iter().enumerate() {
+            trees[row * width + col] = *cell == b'#';
+        }
+    }
+
+    let mut count = 0;
+    let max_length = if count_rotations {
+        width.max(height) - 1
+    } else {
+        width.min(height) - 1
+    };
+
+    for row in 0..height - 1 {
+        for col in 0..width - 1 {
+            if !trees[row * width + col] {
+                continue;
+            }
+
+            for length in 1..=max_length {
+                let bottom = row + length;
+                let right = col + length;
+
+                if bottom < height
+                    && right < width
+                    && trees[row * width + right]
+                    && trees[bottom * width + col]
+                    && trees[bottom * width + right]
+                {
+                    count += 1;
+                }
+
+                if !count_rotations || length < 2 {
+                    continue;
+                }
+
+                for rotation in 1..length {
+                    if col < rotation || bottom >= height {
+                        continue;
+                    }
+
+                    let b_col = col + length - rotation;
+                    let c_col = col + length - 2 * rotation;
+                    let d_row = bottom - rotation;
+                    let d_col = col - rotation;
+
+                    if b_col < width
+                        && c_col < width
+                        && trees[(row + rotation) * width + b_col]
+                        && trees[bottom * width + c_col]
+                        && trees[d_row * width + d_col]
+                    {
+                        count += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    Some(count)
+}
+
 pub fn part_one(input: &str) -> Option<u64> {
     count_squares(input, false)
 }
@@ -200,6 +280,19 @@ mod tests {
         let (cur_row, cur_col, map_width, map_height, length, r) = (0, 2, 5, 5, 4, 2);
         let result = get_rotations(cur_row, cur_col, map_width, map_height, length, r);
         assert_eq!(result, Some((14, 22, 10)))
+    }
+
+    #[test]
+    fn test_agent_matches_original() {
+        for example in 1..=6 {
+            let input = advent_of_code::template::read_file_part("examples", DAY, example);
+            assert_eq!(count_squares_agent(&input, false), count_squares(&input, false));
+        }
+
+        for example in 21..=28 {
+            let input = advent_of_code::template::read_file_part("examples", DAY, example);
+            assert_eq!(count_squares_agent(&input, true), count_squares(&input, true));
+        }
     }
 
     #[test]
