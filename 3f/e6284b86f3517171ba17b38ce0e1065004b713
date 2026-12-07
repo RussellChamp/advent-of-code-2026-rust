@@ -1,0 +1,16 @@
+src/bin/01.rs
+  h_ff450f1cd95209 7,9-12
+src/bin/02.rs
+  h_ff450f1cd95209 46,48,51,98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3fe6284b86f3517171ba17b38ce0e1065004b713",
+  "prompts": {},
+  "humans": {
+    "h_ff450f1cd95209": {
+      "author": "Russell Champoux <Russell.Champoux@coupa.com>"
+    }
+  }
+}
