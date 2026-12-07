@@ -81,16 +81,16 @@ fn parse_color(c: char) -> Option<Color> {
 //     }
 // }
 
+#[allow(dead_code)]
 fn dynamic_count(barcode: Vec<Color>) -> Option<u64> {
     let barcode_size = barcode.len();
-
-    let mut barcode_clone = barcode.to_vec();
     // find all the positions where "Unknowns" are originally
     let unknowns = barcode.iter().positions(|c| *c == Color::Unknown).collect_vec();
 
     // start by checking if only 1 instruction will satisfy the entire barcode, then 2, then 3, etc up to size -1
     // we are going to do some manual range management
     'outer: for instruction_count in 1..barcode_size {
+        let mut barcode_clone = barcode.to_vec();
         let mut barcode_idx = 0;
         'barcode_idx_loop: while barcode_idx < barcode_size {
             // if we find an "unknown" barcode, assign it to "Red" and hope for the best
@@ -146,13 +146,42 @@ fn dynamic_count(barcode: Vec<Color>) -> Option<u64> {
     Some(barcode_size as u64)
 }
 
+fn dynamic_count_agent(barcode: &[Color]) -> Option<u64> {
+    let barcode_size = barcode.len();
+
+    for instruction_count in 1..=barcode_size {
+        let is_valid = (0..instruction_count).all(|offset| {
+            let mut known_color = None;
+
+            for index in (offset..barcode_size).step_by(instruction_count) {
+                let color = barcode[index];
+                if color == Color::Unknown {
+                    continue;
+                }
+
+                if let Some(previous) = known_color {
+                    if previous != color {
+                        return false;
+                    }
+                } else {
+                    known_color = Some(color);
+                }
+            }
+
+            true
+        });
+
+        if is_valid {
+            return Some(instruction_count as u64);
+        }
+    }
+
+    Some(barcode_size as u64)
+}
+
 pub fn part_one(input: &str) -> Option<u64> {
     let result = input.lines().fold(0u64, |total, line| {
-        let instructions = dynamic_count(parse_barcode(line));
-
-        if instructions.is_some() && instructions.unwrap() > 1 {
-            println!("{} => {} ({})", line, instructions.unwrap(), total);
-        }
+        let instructions = dynamic_count_agent(&parse_barcode(line));
 
         if instructions.is_some() { total + instructions.unwrap() } else { total }
     });
@@ -176,6 +205,17 @@ mod tests {
         assert_eq!(dynamic_count(parse_barcode("??bg?v??")), Some(4), "??bg?v??"); // bvbg
         assert_eq!(dynamic_count(parse_barcode("??b?????")), Some(1), "??b?????"); // b
         assert_eq!(dynamic_count(parse_barcode("???")), Some(1), "???"); // <ANY>
+    }
+
+    #[test]
+    fn test_dynamic_count_agent() {
+        assert_eq!(dynamic_count_agent(&parse_barcode("rgbrgbrgbr")), Some(3));
+        assert_eq!(dynamic_count_agent(&parse_barcode("?rv")), Some(2));
+        assert_eq!(dynamic_count_agent(&parse_barcode("o??v???y")), Some(5));
+        assert_eq!(dynamic_count_agent(&parse_barcode("??bg?v??")), Some(4));
+        assert_eq!(dynamic_count_agent(&parse_barcode("??b?????")), Some(1));
+        assert_eq!(dynamic_count_agent(&parse_barcode("???")), Some(1));
+        assert_eq!(dynamic_count_agent(&parse_barcode("r?ro")), Some(2));
     }
 
     #[test]
