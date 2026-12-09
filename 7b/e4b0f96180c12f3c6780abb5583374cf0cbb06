@@ -1,0 +1,19 @@
+src/bin/07.rs
+  s_b5de801a3b56b5::t_115cb43a47145a 1-205
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7be4b0f96180c12f3c6780abb5583374cf0cbb06",
+  "prompts": {},
+  "sessions": {
+    "s_b5de801a3b56b5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcce133f1ffevTtCK21uhn2Yjq",
+        "model": "unknown"
+      },
+      "human_author": "Russell Champoux <Russell.Champoux@coupa.com>"
+    }
+  }
+}
