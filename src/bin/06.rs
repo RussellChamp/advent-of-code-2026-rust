@@ -1,5 +1,6 @@
 advent_of_code::solution!(6);
 use std::collections::HashMap;
+use std::collections::{HashSet, VecDeque};
 
 use itertools::Itertools;
 use regex::regex;
@@ -45,6 +46,68 @@ fn parse_manual(input: &str) -> HashMap<u64, Light> {
             lights
         }
     })
+}
+
+fn parse_manual_agent(input: &str) -> HashMap<u64, Vec<u64>> {
+    let mut graph = HashMap::<u64, Vec<u64>>::new();
+
+    for line in input.lines() {
+        let Some((id, connections)) = line.split_once('-') else { continue };
+        let id = id.parse::<u64>().unwrap();
+        let connections = connections
+            .split(',')
+            .map(|connection| connection.parse::<u64>().unwrap())
+            .collect_vec();
+
+        graph.entry(id).or_default().extend(&connections);
+        for connection in connections {
+            graph.entry(connection).or_default().push(id);
+        }
+    }
+
+    graph
+}
+
+fn part_one_agent(input: &str) -> Option<u64> {
+    let graph = parse_manual_agent(input);
+    let mut degrees: HashMap<u64, usize> = graph
+        .iter()
+        .map(|(&id, connections)| (id, connections.len()))
+        .collect();
+    let mut removed = HashSet::new();
+    let mut queue = VecDeque::new();
+    let mut remaining = graph.len();
+
+    for (&id, &degree) in &degrees {
+        if degree < 4 {
+            queue.push_back(id);
+        }
+    }
+
+    while remaining > 1 {
+        let Some(id) = queue.pop_front() else { break };
+        if !removed.insert(id) {
+            continue;
+        }
+        remaining -= 1;
+
+        for &connection in graph.get(&id).unwrap_or(&Vec::new()) {
+            if removed.contains(&connection) {
+                continue;
+            }
+
+            let degree = degrees.get_mut(&connection).unwrap();
+            *degree -= 1;
+            if *degree < 4 {
+                queue.push_back(connection);
+            }
+        }
+    }
+
+    degrees
+        .keys()
+        .find(|id| !removed.contains(id))
+        .copied()
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
@@ -96,6 +159,12 @@ mod tests {
     fn test_part_one() {
         let result = part_one(&advent_of_code::template::read_file("examples", DAY));
         assert_eq!(result, Some(6));
+    }
+
+    #[test]
+    fn test_part_one_agent() {
+        assert_eq!(part_one_agent(&advent_of_code::template::read_file("examples", DAY)), Some(6));
+        assert_eq!(part_one_agent(&advent_of_code::template::read_file("inputs", DAY)), Some(1480));
     }
 
     #[test]

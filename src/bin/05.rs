@@ -2,6 +2,7 @@ advent_of_code::solution!(5);
 
 use itertools::Itertools;
 use regex::regex;
+use std::collections::HashSet;
 
 // define some first order functions that process input commands
 
@@ -104,6 +105,68 @@ fn parse_buttons (input: &str) -> Vec<Box<dyn Fn(&str) -> String>> {
     buttons
 }
 
+enum ButtonAgent {
+    Append(u64, u64),
+    Multiply(u64),
+    Divide(u64),
+    Replace(String, String),
+    Oct,
+    Backspace,
+}
+
+fn parse_button_agent(button: &str) -> Option<ButtonAgent> {
+    let value = button.strip_prefix('[')?.strip_suffix(']')?;
+
+    match value {
+        "oct" => Some(ButtonAgent::Oct),
+        "bksp" => Some(ButtonAgent::Backspace),
+        _ if value.starts_with('*') => Some(ButtonAgent::Multiply(value[1..].parse().ok()?)),
+        _ if value.starts_with('/') => Some(ButtonAgent::Divide(value[1..].parse().ok()?)),
+        _ if value.contains("->") => {
+            let (from, to) = value.split_once("->")?;
+            Some(ButtonAgent::Replace(from.to_owned(), to.to_owned()))
+        }
+        _ => {
+            let digits = value.parse::<u64>().ok()?;
+            Some(ButtonAgent::Append(digits, 10u64.pow(value.len() as u32)))
+        }
+    }
+}
+
+fn apply_button_agent(button: &ButtonAgent, state: u64) -> u64 {
+    match button {
+        ButtonAgent::Append(value, place) => {
+            if state == 0 { *value } else { state * place + value }
+        }
+        ButtonAgent::Multiply(value) => state * value,
+        ButtonAgent::Divide(value) => state / value,
+        ButtonAgent::Replace(from, to) => state
+            .to_string()
+            .replace(from, to)
+            .parse::<u64>()
+            .unwrap(),
+        ButtonAgent::Oct => format!("{state:o}").parse::<u64>().unwrap(),
+        ButtonAgent::Backspace => state / 10,
+    }
+}
+
+fn part_one_agent(input: &str) -> Option<u64> {
+    let buttons: Vec<_> = input
+        .split_whitespace()
+        .filter_map(parse_button_agent)
+        .collect();
+    let mut states = HashSet::from([0u64]);
+
+    for _ in 0..3 {
+        states = states
+            .iter()
+            .flat_map(|state| buttons.iter().map(move |button| apply_button_agent(button, *state)))
+            .collect();
+    }
+
+    Some(states.into_iter().sum())
+}
+
 pub fn part_one(input: &str) -> Option<u64> {
     let buttons = parse_buttons(input);
 
@@ -176,6 +239,12 @@ mod tests {
     fn test_part_one() {
         let result = part_one(&advent_of_code::template::read_file("examples", DAY));
         assert_eq!(result, Some(4268));
+    }
+
+    #[test]
+    fn test_part_one_agent() {
+        assert_eq!(part_one_agent(&advent_of_code::template::read_file("examples", DAY)), Some(4268));
+        assert_eq!(part_one_agent(&advent_of_code::template::read_file("inputs", DAY)), Some(19953));
     }
 
     #[test]

@@ -1,6 +1,7 @@
 advent_of_code::solution!(7);
 
 use std::fmt;
+use std::collections::{HashMap, HashSet};
 use core::panic;
 use regex::regex;
 
@@ -72,6 +73,87 @@ fn parse_location_instructions(input: &str) -> (Vec<Location>, Vec<LocationRelat
     }
 
     (locations, locations_relative, locations_between)
+}
+
+enum LocationRuleAgent {
+    Fixed(i64, i64),
+    Relative(String, i64, i64),
+    Between(String, String),
+}
+
+fn parse_location_instructions_agent(input: &str) -> HashMap<String, LocationRuleAgent> {
+    let fixed_re = regex!(r"(\w+) is at (\d+),(\d+)");
+    let relative_re = regex!(r"(\w+) is ([+-]\d+),([+-]\d+) from (\w+)");
+    let between_re = regex!(r"(\w+) is between (\w+) and (\w+)");
+    let mut rules = HashMap::new();
+
+    for line in input.lines() {
+        if let Some(caps) = fixed_re.captures(line) {
+            rules.insert(
+                caps[1].to_owned(),
+                LocationRuleAgent::Fixed(caps[2].parse().unwrap(), caps[3].parse().unwrap()),
+            );
+        } else if let Some(caps) = relative_re.captures(line) {
+            rules.insert(
+                caps[1].to_owned(),
+                LocationRuleAgent::Relative(
+                    caps[4].to_owned(),
+                    caps[2].parse().unwrap(),
+                    caps[3].parse().unwrap(),
+                ),
+            );
+        } else if let Some(caps) = between_re.captures(line) {
+            rules.insert(
+                caps[1].to_owned(),
+                LocationRuleAgent::Between(caps[2].to_owned(), caps[3].to_owned()),
+            );
+        }
+    }
+
+    rules
+}
+
+fn resolve_location_agent(
+    name: &str,
+    rules: &HashMap<String, LocationRuleAgent>,
+    resolved: &mut HashMap<String, (i64, i64)>,
+    visiting: &mut HashSet<String>,
+) -> Option<(i64, i64)> {
+    if let Some(&location) = resolved.get(name) {
+        return Some(location);
+    }
+    if !visiting.insert(name.to_owned()) {
+        return None;
+    }
+
+    let result = match rules.get(name)? {
+        LocationRuleAgent::Fixed(x, y) => Some((*x, *y)),
+        LocationRuleAgent::Relative(relative_to, x, y) => {
+            let (base_x, base_y) = resolve_location_agent(relative_to, rules, resolved, visiting)?;
+            Some((base_x + x, base_y + y))
+        }
+        LocationRuleAgent::Between(start, end) => {
+            let (start_x, start_y) = resolve_location_agent(start, rules, resolved, visiting)?;
+            let (end_x, end_y) = resolve_location_agent(end, rules, resolved, visiting)?;
+            Some(((start_x + end_x) / 2, (start_y + end_y) / 2))
+        }
+    }?;
+
+    visiting.remove(name);
+    resolved.insert(name.to_owned(), result);
+    Some(result)
+}
+
+fn part_one_agent(input: &str) -> Option<Coordinate> {
+    let rules = parse_location_instructions_agent(input);
+    let mut resolved = HashMap::new();
+    let mut visiting = HashSet::new();
+    let (x, y) = resolve_location_agent(SHOVEL_NAME, &rules, &mut resolved, &mut visiting)?;
+
+    Some(Coordinate {
+        x: x.try_into().ok()?,
+        y: y.try_into().ok()?,
+    })
 }
 
 const SHOVEL_NAME: &str = "SHOVEL";
@@ -195,6 +277,12 @@ mod tests {
     fn test_part_one() {
         let result = part_one(&advent_of_code::template::read_file("examples", DAY));
         assert_eq!(result, Some(Coordinate { x: 10185, y: 13797 }));
+    }
+
+    #[test]
+    fn test_part_one_agent() {
+        assert_eq!(part_one_agent(&advent_of_code::template::read_file("examples", DAY)), Some(Coordinate { x: 10185, y: 13797 }));
+        assert_eq!(part_one_agent(&advent_of_code::template::read_file("inputs", DAY)), Some(Coordinate { x: 11331, y: 11094 }));
     }
 
     #[test]
