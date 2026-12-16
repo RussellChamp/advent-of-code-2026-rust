@@ -1,0 +1,16 @@
+data/examples/10.txt
+  h_ff450f1cd95209 1-25
+src/bin/10.rs
+  h_ff450f1cd95209 1-160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "17cf272a6099e14bfdfdcff0c458d5eb1b5da0b0",
+  "prompts": {},
+  "humans": {
+    "h_ff450f1cd95209": {
+      "author": "Russell Champoux <Russell.Champoux@coupa.com>"
+    }
+  }
+}
